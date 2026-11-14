@@ -1,3 +1,4 @@
+import { visualFacets } from "@/lib/visualFilters";
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -87,6 +88,10 @@ export function StudySearch({
     );
   if (scope.get("saved") === "1")
     names.push(`saved studies (${activeCollection})`);
+  for (const facet of visualFacets) {
+    const option = facet.options.find((o) => o.id === scope.get(facet.key));
+    if (option) names.push(option.title);
+  }
   const scopeLabel = names.length
     ? "Searching within " + names.join(" · ")
     : `Across all ${prompts.length} studies`;

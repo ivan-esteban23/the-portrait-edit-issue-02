@@ -1,14 +1,16 @@
+import { Navigate } from "react-router-dom";
+import { VisualFilters } from "@/components/VisualFilters";
+import { ArchiveMemoryBar } from "@/components/ArchiveMemoryBar";
+import {
+  archiveMemoryView,
+  readArchiveMemory,
+  clearArchiveMemory,
+} from "@/lib/archiveMemory";
+import { useArchiveMemory } from "@/hooks/useArchiveMemory";
+import { visualFacets } from "@/lib/visualFilters";
 import { Icon } from "@/components/ui/Icon";
 import { IconText } from "@/components/ui/IconText";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
   useLocation,
@@ -46,13 +48,40 @@ const ImageLightbox = lazy(() =>
 // Filter value for studies without a recorded --ar parameter.
 const NOT_RECORDED = "none";
 
+export function ArchiveEntry() {
+  const location = useLocation();
+  const remembered = readArchiveMemory()[0];
+  if (
+    !location.search &&
+    !location.state?.archiveFresh &&
+    !location.state?.archiveReturn &&
+    remembered?.search
+  )
+    return (
+      <Navigate
+        replace
+        to={"/prompts" + remembered.search}
+        state={{ archiveResume: true }}
+      />
+    );
+  return <ArchivePage />;
+}
+
 export function ArchivePage() {
   const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
+  const remembered = useMemo(
+    () =>
+      location.state?.archiveFresh
+        ? undefined
+        : archiveMemoryView(location.search),
+    [location.key],
+  );
   const returnContext = useMemo(
-    () => readArchiveContext(location.state?.archiveReturn),
-    [location.state],
+    () =>
+      readArchiveContext(location.state?.archiveReturn) ?? remembered ?? null,
+    [location.state, remembered],
   );
   usePageMeta({
     title: `Prompt Archive (${prompts.length} Studies) | The Portrait Edit`,
@@ -68,19 +97,24 @@ export function ArchivePage() {
   const [tagsExpanded, setTagsExpanded] = useState(
     () => returnContext?.tagsExpanded ?? false,
   );
-  useLayoutEffect(() => {
-    if (!returnContext) return;
-    const frame = requestAnimationFrame(() => {
-      const card = Array.from(
-        archive.current?.querySelectorAll<HTMLAnchorElement>(
-          "a[data-study-id]",
-        ) ?? [],
-      ).find((link) => link.dataset.studyId === returnContext.studyId);
-      (card ?? searchInput.current)?.focus({ preventScroll: true });
-      window.scrollTo({ top: returnContext.scrollY, behavior: "instant" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [returnContext]);
+  const visualDetails = useRef<HTMLDetailsElement>(null);
+  const memory = useArchiveMemory({
+    search: location.search,
+    locationKey: location.key,
+    root: archive,
+    searchInput,
+    visualDetails,
+    tagsExpanded,
+    restore: returnContext ? { ...remembered, ...returnContext } : null,
+  });
+  function resetArchive() {
+    memory.pause();
+    clearArchiveMemory();
+    setTagsExpanded(false);
+    navigate("/prompts", { replace: true, state: { archiveFresh: true } });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    searchInput.current?.focus();
+  }
   const widePhone = useMedia("(min-width: 390px)");
   const tablet = useMedia("(min-width: 768px)");
   const desktop = useMedia("(min-width: 1024px)");
@@ -205,7 +239,13 @@ export function ArchivePage() {
   );
 
   const hasActiveFilters = Boolean(
-    query || tag || model || aspectRatio || savedOnly || selection,
+    query ||
+    tag ||
+    model ||
+    aspectRatio ||
+    savedOnly ||
+    selection ||
+    visualFacets.some((f) => search.has(f.key)),
   );
 
   const secondaryFilterCount = [tag, model, aspectRatio].filter(Boolean).length;
@@ -311,7 +351,7 @@ export function ArchivePage() {
   });
 
   const filtered = useMemo(() => {
-    return prompts.filter((p) => {
+    const result = prompts.filter((p) => {
       if (
         !matchesArchiveScope(
           p,
@@ -324,6 +364,9 @@ export function ArchivePage() {
       if (!matchesArchiveSearch(p, query)) return false;
       return true;
     });
+    return search.get("sort") === "title"
+      ? result.sort((a, b) => a.title.localeCompare(b.title))
+      : result;
   }, [
     savedOnly,
     isSaved,
@@ -340,7 +383,7 @@ export function ArchivePage() {
     const next = new URLSearchParams(search);
     if (value) next.set(key, value);
     else next.delete(key);
-    setSearch(next, { replace: true });
+    setSearch(next, { replace: true, state: {} });
   }
 
   const toggleSelectPrompt = (id: string) => {
@@ -415,6 +458,7 @@ export function ArchivePage() {
           References, language, and the decisions behind an image.
         </p>
       </header>
+      <ArchiveMemoryBar studyId={remembered?.studyId} onReset={resetArchive} />
       <form className="archive-filters" onSubmit={(e) => e.preventDefault()}>
         <div className="archive-search-entry">
           <label>
@@ -672,6 +716,24 @@ export function ArchivePage() {
         </div>
       </form>
 
+      <VisualFilters
+        search={search}
+        isSaved={isSaved}
+        onChange={(next) => setSearch(next, { replace: true, state: {} })}
+        detailsRef={visualDetails}
+      />
+      <div className="archive-order">
+        <label>
+          Order by{" "}
+          <select
+            value={search.get("sort") || "number"}
+            onChange={(e) => filter("sort", e.target.value)}
+          >
+            <option value="number">Study number</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+      </div>
       <div className="archive-results-bar">
         <p role="status" className="results-count">
           {filtered.length} {filtered.length === 1 ? "study" : "studies"}
@@ -693,7 +755,7 @@ export function ArchivePage() {
             variant="ghost"
             className="reset-filters-btn"
             onClick={() => {
-              setSearch({});
+              resetArchive();
               searchInput.current?.focus();
             }}
             aria-label="Reset all filters"
@@ -826,11 +888,15 @@ export function ArchivePage() {
         <div className="print-header-line" />
       </div>
 
-      <div className="archive-grid">
+      <div
+        className="archive-grid"
+        data-last-viewed={remembered?.studyId || undefined}
+      >
         {filtered.map((p) => (
           <StudyCard
             key={p.id}
             prompt={p}
+            lastViewed={remembered?.studyId === p.id}
             to={`/prompts/${p.id}`}
             onOpen={(event) => {
               if (
@@ -843,6 +909,7 @@ export function ArchivePage() {
               )
                 return;
               event.preventDefault();
+              memory.remember(p.id);
               const archiveContext = {
                 search: location.search,
                 scrollY: window.scrollY,

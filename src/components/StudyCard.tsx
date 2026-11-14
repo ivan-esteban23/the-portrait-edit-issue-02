@@ -13,6 +13,7 @@ import {
 } from "@/lib/promptFormatter";
 
 interface StudyCardProps {
+  lastViewed?: boolean;
   prompt: Prompt;
   to: string;
   headingLevel?: "h2" | "h3";
@@ -29,6 +30,7 @@ interface StudyCardProps {
 
 export function StudyCard({
   prompt,
+  lastViewed = false,
   to,
   headingLevel = "h2",
   isSaved = false,
@@ -140,8 +142,9 @@ export function StudyCard({
 
   return (
     <article
-      className={`study-card ${menuOpen ? "has-open-actions" : ""} ${selectionMode ? "is-selection-mode" : ""} ${isSelected ? "is-selected" : ""}`}
+      className={`study-card ${lastViewed ? "is-last-viewed" : ""} ${menuOpen ? "has-open-actions" : ""} ${selectionMode ? "is-selection-mode" : ""} ${isSelected ? "is-selected" : ""}`}
     >
+      {lastViewed && <span className="last-viewed-label">Last viewed</span>}
       <div className="study-card-media">
         {selectionMode && (
           <div

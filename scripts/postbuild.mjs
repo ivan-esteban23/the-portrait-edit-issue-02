@@ -1,3 +1,4 @@
+import { staticStarter } from "./static-starter.mjs";
 import { copyFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import sharp from "sharp";
@@ -84,7 +85,10 @@ for (const [route, meta] of routeMetadata) {
   ).replaceAll("<", "\\u003c");
   doc.head.append(jsonLd);
   let fallback;
-  if (meta.study) fallback = staticStudy(meta.study, meta.issue, studies, base);
+  if (route === "start" || route.startsWith("start/"))
+    fallback = staticStarter(route, studies, base);
+  else if (meta.study)
+    fallback = staticStudy(meta.study, meta.issue, studies, base);
   else if (meta.issue) fallback = staticReader(meta.issue, base, meta.page);
   else if (route === "prompts")
     fallback = `<noscript><main class="noscript-main"><h1>${meta.title}</h1><p>${meta.description}</p><ul>${studies.map((s) => `<li><a href="${base}prompts/${s.id}/">Study #${s.studyNumber}: ${escapeHtml(s.title)}</a></li>`).join("")}</ul></main></noscript>`;

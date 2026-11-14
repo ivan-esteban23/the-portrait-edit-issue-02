@@ -37,3 +37,5 @@ if (
 }
 
 import "./library.css";
+
+import "./discovery.css";

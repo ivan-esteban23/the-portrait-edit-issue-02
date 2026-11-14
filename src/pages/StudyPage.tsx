@@ -1,3 +1,4 @@
+import { StarterStudyTrail } from "@/components/StarterStudyTrail";
 import { FocusedPrompt } from "@/components/FocusedPrompt";
 import { ShareStudyDialog } from "@/components/ShareStudyDialog";
 import { IconText } from "@/components/ui/IconText";
@@ -119,6 +120,7 @@ export function StudyPage() {
           <IconText>Read in the issue ↗</IconText>
         </Link>
       </div>
+      <StarterStudyTrail prompt={prompt} step={params.get("tour")} />
       {from && (
         <aside className="connection-arrival" aria-label="Visual thread">
           <div>

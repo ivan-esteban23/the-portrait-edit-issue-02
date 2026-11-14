@@ -54,8 +54,8 @@ test("homepage routes readers into the magazine, archive, and saved collection",
   expect(archiveSectionY).toBeGreaterThanOrEqual(discoveryBottom);
   expect(archiveSectionY - discoveryBottom).toBeLessThan(128);
   await expect(
-    startSection.getByRole("link", { name: "Start with Study 004 ↗" }),
-  ).toHaveAttribute("href", /prompts\/issue-02-study-004$/);
+    startSection.getByRole("link", { name: "Start here ↗" }),
+  ).toHaveAttribute("href", /\/start$/);
   await expect(discovery.getByRole("link")).toHaveCount(4);
   expect(archiveSectionY).toBeLessThan(onboardingSectionY);
 

@@ -1,3 +1,4 @@
+import { visualMatches } from "./visualFilters";
 import type { Prompt } from "@/content/schema";
 import { editorialSelections } from "@/content/editorialSelections";
 import { splitPromptParameters } from "./promptFormatter";
@@ -64,7 +65,7 @@ export function matchesArchiveScope(
         : "none";
     if (recorded !== ratio) return false;
   }
-  return true;
+  return visualMatches(prompt, params);
 }
 
 export const searchTopics = [

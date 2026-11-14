@@ -120,15 +120,17 @@ export function HomePage() {
       >
         <p className="eyebrow">New to the publication?</p>
         <div>
-          <h2 id="editorial-start-title">One image. A place to begin.</h2>
+          <h2 id="editorial-start-title">Four studies. A way of seeing.</h2>
           <p>
-            Open a study to see its reference, read the original prompt, and try
-            one compositional change of your own.
+            Follow a short path through light, framing, color, and setting, with
+            notes on what to notice in each portrait and prompt.
           </p>
         </div>
         <div className="editorial-start-actions">
           <Button asChild>
-            <Link to="/prompts/issue-02-study-004">Start with Study 004 ↗</Link>
+            <Link to="/start">
+              <IconText>Start here ↗</IconText>
+            </Link>
           </Button>
           <Link to="/prompts/issue-02-study-004?section=connections">
             Follow a visual thread ↗

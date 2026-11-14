@@ -1,4 +1,10 @@
-import { readFileSync, readdirSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+  existsSync,
+  mkdirSync,
+} from "node:fs";
 
 const BASE_URL = "https://ivan-esteban23.github.io/the-portrait-edit-issue-02";
 const today = new Date().toISOString().slice(0, 10);
@@ -9,13 +15,24 @@ const routes = [
   { path: "prompts", priority: "0.9", changefreq: "weekly" },
 ];
 
+for (const part of ["", "1", "2", "3", "4", "complete"])
+  routes.push({
+    path: "start" + (part ? "/" + part : ""),
+    priority: "0.7",
+    changefreq: "monthly",
+  });
+
 // Add issues & reader pages
 const issueSlugs = readdirSync("src/content/issues");
 for (const slug of issueSlugs) {
   const issueData = JSON.parse(
     readFileSync(`src/content/issues/${slug}/issue.json`, "utf8"),
   );
-  routes.push({ path: `issues/${slug}`, priority: "0.8", changefreq: "monthly" });
+  routes.push({
+    path: `issues/${slug}`,
+    priority: "0.8",
+    changefreq: "monthly",
+  });
   for (let n = 1; n <= issueData.pages; n++) {
     routes.push({
       path: `issues/${slug}/pages/${n}`,
@@ -69,4 +86,6 @@ for (const dir of targetDirs) {
   writeFileSync(`${dir}/robots.txt`, robotsTxt, "utf8");
 }
 
-console.log(`Generated sitemap.xml (${routes.length} URLs) and robots.txt in: ${targetDirs.join(", ")}`);
+console.log(
+  `Generated sitemap.xml (${routes.length} URLs) and robots.txt in: ${targetDirs.join(", ")}`,
+);

@@ -1,3 +1,4 @@
+import { starterPath } from "../src/content/starterPath.ts";
 import { readFileSync, readdirSync } from "node:fs";
 import { truncateMetaDescription } from "../src/lib/pageMeta.ts";
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -80,3 +81,14 @@ for (const study of studies)
     study,
     issue: issues.find((i) => i.slug === study.issueSlug),
   });
+
+for (const part of ["", "1", "2", "3", "4", "complete"]) {
+  const step = starterPath[Number(part) - 1];
+  routeMetadata.set("start" + (part ? "/" + part : ""), {
+    title: `${step ? step.title : part === "complete" ? "Now follow your own eye." : "Start with an image. Learn what to notice."} | The Portrait Edit`,
+    description:
+      step?.dek ||
+      "A guided introduction to four portrait studies: light, framing, color and setting.",
+    image: card,
+  });
+}

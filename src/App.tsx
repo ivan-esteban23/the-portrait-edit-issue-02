@@ -51,13 +51,16 @@ const IssueOverview = lazy(() =>
   })),
 );
 const Archive = lazy(() =>
-  import("./pages/ArchivePage").then((m) => ({ default: m.ArchivePage })),
+  import("./pages/ArchivePage").then((m) => ({ default: m.ArchiveEntry })),
 );
 const StudyPage = lazy(() =>
   import("./pages/StudyPage").then((m) => ({ default: m.StudyPage })),
 );
 const Saved = lazy(() =>
   import("./pages/SavedPage").then((m) => ({ default: m.SavedPage })),
+);
+const Start = lazy(() =>
+  import("./pages/StartPage").then((m) => ({ default: m.StartPage })),
 );
 const About = lazy(() =>
   import("./pages/AboutPage").then((m) => ({ default: m.AboutPage })),
@@ -362,6 +365,8 @@ export default function App() {
               <Route path="/prompts" element={<Archive />} />
               <Route path="/saved" element={<Saved />} />
               <Route path="/prompts/:id" element={<StudyPage />} />
+              <Route path="/start" element={<Start />} />
+              <Route path="/start/:step" element={<Start />} />
               <Route path="/about" element={<About />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
