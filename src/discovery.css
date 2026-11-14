@@ -833,3 +833,31 @@
     flex: 1 1 100%;
   }
 }
+
+/* Keep portraits in the first screen; visual controls expand within More filters. */
+.archive .archive-disclosure.visual-filter-details > summary {
+  display: list-item;
+  list-style: revert;
+  border: 0;
+  letter-spacing: 0;
+  min-height: 44px;
+  font-size: 11px;
+  padding: 12px 6px;
+}
+.archive .visual-filter-details > .archive-memory-bar {
+  min-height: 0;
+  margin: 12px;
+  padding: 16px 0;
+}
+.archive .visual-filter-details > .visual-filter-panel {
+  padding: 24px 12px;
+  margin: 0 0 16px;
+  border-top: 0;
+}
+.archive .visual-filter-details > .archive-order {
+  padding: 0 12px;
+  margin: 16px 0 24px;
+}
+.archive .visual-filter-details .visual-filter-heading {
+  gap: 24px;
+}

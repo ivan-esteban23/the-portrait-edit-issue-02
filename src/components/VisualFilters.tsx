@@ -1,22 +1,16 @@
-import { useRef } from "react";
 import { prompts } from "@/content";
 import { visualFacets } from "@/lib/visualFilters";
 import { matchesArchiveScope, matchesArchiveSearch } from "@/lib/archiveSearch";
-import { useMedia } from "@/hooks/useReader";
 import { IconText } from "./ui/IconText";
 export function VisualFilters({
   search,
   isSaved,
   onChange,
-  detailsRef,
 }: {
   search: URLSearchParams;
   isSaved: (id: string) => boolean;
   onChange: (params: URLSearchParams) => void;
-  detailsRef: React.RefObject<HTMLDetailsElement | null>;
 }) {
-  const phone = useMedia("(max-width: 700px)"),
-    initial = useRef(!phone || visualFacets.some((f) => search.has(f.key)));
   const active = visualFacets.flatMap((f) =>
     f.options
       .filter((o) => search.get(f.key) === o.id)
@@ -80,46 +74,36 @@ export function VisualFilters({
           Night color
         </button>
       </div>
-      <details
-        ref={detailsRef}
-        className="visual-filter-details"
-        open={initial.current}
-      >
-        <summary>
-          Visual filters {active.length ? `(${active.length} selected)` : ""}
-          <span aria-hidden="true">+</span>
-        </summary>
-        <div className="visual-facet-grid">
-          {visualFacets.map((f) => (
-            <fieldset key={f.key}>
-              <legend>{f.title}</legend>
-              {f.options.map((o) => {
-                const scope = new URLSearchParams(search);
-                scope.delete(f.key);
-                const count = prompts.filter(
-                  (p) =>
-                    matchesArchiveScope(p, scope, isSaved) &&
-                    matchesArchiveSearch(p, search.get("q") || "") &&
-                    o.test(p),
-                ).length;
-                const selected = search.get(f.key) === o.id;
-                return (
-                  <button
-                    key={o.id}
-                    type="button"
-                    aria-pressed={selected}
-                    disabled={!count && !selected}
-                    onClick={() => toggle(f.key, o.id)}
-                  >
-                    <span>{o.title}</span>
-                    <span className="visual-count">{count}</span>
-                  </button>
-                );
-              })}
-            </fieldset>
-          ))}
-        </div>
-      </details>
+      <div className="visual-facet-grid">
+        {visualFacets.map((f) => (
+          <fieldset key={f.key}>
+            <legend>{f.title}</legend>
+            {f.options.map((o) => {
+              const scope = new URLSearchParams(search);
+              scope.delete(f.key);
+              const count = prompts.filter(
+                (p) =>
+                  matchesArchiveScope(p, scope, isSaved) &&
+                  matchesArchiveSearch(p, search.get("q") || "") &&
+                  o.test(p),
+              ).length;
+              const selected = search.get(f.key) === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={!count && !selected}
+                  onClick={() => toggle(f.key, o.id)}
+                >
+                  <span>{o.title}</span>
+                  <span className="visual-count">{count}</span>
+                </button>
+              );
+            })}
+          </fieldset>
+        ))}
+      </div>
       <p className="visual-source-note">
         Indexed from prompt descriptions. A study may fit more than one quality;
         an unmentioned quality is left unclassified.

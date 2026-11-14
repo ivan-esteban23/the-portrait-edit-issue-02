@@ -50,8 +50,10 @@ const NOT_RECORDED = "none";
 
 export function ArchiveEntry() {
   const location = useLocation();
+  const entryKey = useRef(location.key);
   const remembered = readArchiveMemory()[0];
   if (
+    location.key === entryKey.current &&
     !location.search &&
     !location.state?.archiveFresh &&
     !location.state?.archiveReturn &&
@@ -248,7 +250,11 @@ export function ArchivePage() {
     visualFacets.some((f) => search.has(f.key)),
   );
 
-  const secondaryFilterCount = [tag, model, aspectRatio].filter(Boolean).length;
+  const secondaryFilterCount =
+    [tag, model, aspectRatio].filter(Boolean).length +
+    visualFacets.filter((f) =>
+      f.options.some((o) => o.id === search.get(f.key)),
+    ).length;
 
   const tags = useMemo(
     () => [...new Set(prompts.flatMap((p) => p.tags))].sort(),
@@ -458,7 +464,6 @@ export function ArchivePage() {
           References, language, and the decisions behind an image.
         </p>
       </header>
-      <ArchiveMemoryBar studyId={remembered?.studyId} onReset={resetArchive} />
       <form className="archive-filters" onSubmit={(e) => e.preventDefault()}>
         <div className="archive-search-entry">
           <label>
@@ -494,11 +499,37 @@ export function ArchivePage() {
               search={search.toString()}
             />
           </details>
-          <details className="archive-disclosure">
-            <summary>
+          <details
+            className="archive-disclosure visual-filter-details"
+            ref={visualDetails}
+            open={visualFacets.some((f) => search.has(f.key))}
+          >
+            <summary title="Lighting, framing, background, color and style">
               More filters
               {secondaryFilterCount > 0 && ` (${secondaryFilterCount})`}
             </summary>
+            <ArchiveMemoryBar
+              studyId={remembered?.studyId}
+              onReset={resetArchive}
+            />
+            <VisualFilters
+              search={search}
+              isSaved={isSaved}
+              onChange={(next) => setSearch(next, { replace: true, state: {} })}
+            />
+            <div className="archive-order">
+              <label>
+                Order by{" "}
+                <select
+                  value={search.get("sort") || "number"}
+                  onChange={(e) => filter("sort", e.target.value)}
+                >
+                  <option value="number">Study number</option>
+                  <option value="title">Title A–Z</option>
+                </select>
+              </label>
+            </div>
+
             <div className="archive-secondary-filters">
               <label>
                 Style / tag
@@ -716,24 +747,6 @@ export function ArchivePage() {
         </div>
       </form>
 
-      <VisualFilters
-        search={search}
-        isSaved={isSaved}
-        onChange={(next) => setSearch(next, { replace: true, state: {} })}
-        detailsRef={visualDetails}
-      />
-      <div className="archive-order">
-        <label>
-          Order by{" "}
-          <select
-            value={search.get("sort") || "number"}
-            onChange={(e) => filter("sort", e.target.value)}
-          >
-            <option value="number">Study number</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </label>
-      </div>
       <div className="archive-results-bar">
         <p role="status" className="results-count">
           {filtered.length} {filtered.length === 1 ? "study" : "studies"}

@@ -11,13 +11,14 @@ test("visual qualities combine, update counts, scope search and clear cleanly", 
   page,
 }) => {
   await page.goto("prompts");
+  await page.locator(".visual-filter-details>summary").click();
   const visual = page.getByRole("region", {
     name: "Follow the light. Find the frame.",
   });
   await page.getByRole("button", { name: "Soft studio", exact: true }).click();
   await expect(page).toHaveURL(/light=soft.*setting=studio/);
   await expect(page.locator(".archive-grid .study-card")).not.toHaveCount(0);
-  const disclosure = visual.locator(".visual-filter-details");
+  const disclosure = page.locator(".visual-filter-details");
   if (!(await disclosure.getAttribute("open"))) {
     if (!(await disclosure.evaluate((node: HTMLDetailsElement) => node.open)))
       await disclosure.locator("summary").click();
@@ -48,6 +49,22 @@ test("visual qualities combine, update counts, scope search and clear cleanly", 
   await page
     .getByRole("button", { name: "Reset all filters", exact: true })
     .click();
+  await expect(page.locator(".results-count")).toHaveText("165 studies");
+  await page.locator(".visual-filter-details>summary").click();
+  await page.getByRole("button", { name: "Soft studio", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "Remove Soft / diffused visual filter",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Remove Plain backdrop visual filter",
+      exact: true,
+    })
+    .click();
+  await expect(page).not.toHaveURL(/light=|setting=/);
   await expect(page.locator(".results-count")).toHaveText("165 studies");
   await noOverflow(page);
 });
