@@ -471,7 +471,13 @@ export function Study({
           <p className="eyebrow reading-label">04 / Your next experiment</p>
         )}
         <h2>{context === "detail" ? "Change one thing." : "Try this"}</h2>
-        <p className="preserve-text">{prompt.tryThis}</p>
+        <p className="preserve-text">
+          {/* En el lector el encabezado ya dice "Try this": se quita el
+              prefijo solo al renderizar; los datos no cambian (A-04). */}
+          {context === "reader"
+            ? prompt.tryThis.replace(/^Try this:\s*/i, "")
+            : prompt.tryThis}
+        </p>
       </section>
       {children}
       <RelatedStudies prompt={prompt} context={context} />

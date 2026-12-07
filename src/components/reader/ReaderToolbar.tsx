@@ -340,7 +340,7 @@ export function ReaderToolbar({
                 Home / End first and last page
                 <br />T Table of contents · R Reading view
                 <br />P Play / Pause presentation slideshow
-                <br />F Fullscreen reading / Focus
+                <br />F Focus mode
                 <br />B Bookmark / save current study
               </p>
               {hint && (
@@ -443,8 +443,7 @@ export function ReaderToolbar({
             variant="ghost"
             className="reader-fullscreen-btn"
             aria-label="Toggle fullscreen"
-            title="Toggle fullscreen (F)"
-            aria-keyshortcuts="F"
+            title="Toggle fullscreen"
             onClick={toggleFullscreen}
           >
             <Icon name={isFullscreen ? "fullscreen-exit" : "fullscreen"} />

@@ -18,7 +18,6 @@ interface ReaderKeyboardOptions {
   hasStudy: boolean;
   toggleStudyBookmark: () => void;
   toggleSlideshow: () => void;
-  toggleFullscreen: () => void;
   setMode: Dispatch<SetStateAction<"page" | "text">>;
   spreadCapable: boolean;
   spread: boolean;
@@ -44,7 +43,6 @@ export function useReaderKeyboard(options: ReaderKeyboardOptions) {
       hasStudy,
       toggleStudyBookmark,
       toggleSlideshow,
-      toggleFullscreen,
       setMode,
       spreadCapable,
       spread,
@@ -94,9 +92,10 @@ export function useReaderKeyboard(options: ReaderKeyboardOptions) {
       e.preventDefault();
       toggleSlideshow();
     }
+    // F significa únicamente Focus; la pantalla completa no tiene atajo.
     if (k === "f" && !e.repeat) {
       e.preventDefault();
-      toggleFullscreen();
+      toggleFocus(!getFocus());
     }
     if (k === "r" && !e.repeat) {
       e.preventDefault();
