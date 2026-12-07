@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { currentIssue, prompts, readerPath } from "@/content";
 import type { Theme } from "@/hooks/useTheme";
+import { toggleDocumentFullscreen } from "@/lib/fullscreen";
 import {
   getSoundscapePreference,
   startFocusSoundscape,
@@ -115,10 +116,9 @@ export function CommandPalette({
       section: "Actions",
       title: "Toggle Fullscreen Reading",
       subtitle: "Switch to borderless distraction-free reading canvas",
-      badge: "F",
       action: () => {
         if (onToggleFullscreen) onToggleFullscreen();
-        else onToggleFocus?.();
+        else toggleDocumentFullscreen();
         onClose();
       },
     },

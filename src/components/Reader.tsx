@@ -33,6 +33,7 @@ import {
 } from "@/content";
 import type { Issue } from "@/content/schema";
 import { lightHaptic } from "@/lib/utils";
+import { toggleDocumentFullscreen } from "@/lib/fullscreen";
 import { useIdleChrome, useMedia } from "@/hooks/useReader";
 import { Button } from "./ui/button";
 import { Study } from "./Study";
@@ -428,20 +429,8 @@ function ReaderView({
     [navigate, issue.slug, page],
   );
 
-  const toggleFullscreen = useCallback(() => {
-    try {
-      if (document.fullscreenElement) {
-        const exit = document.exitFullscreen?.();
-        if (exit && typeof exit.catch === "function") exit.catch(() => {});
-      } else if (document.documentElement.requestFullscreen) {
-        const req = document.documentElement.requestFullscreen();
-        if (req && typeof req.catch === "function") req.catch(() => {});
-      }
-    } catch {
-      /* fullscreen unsupported or denied in tests */
-    }
-    toggleFocus(!currentRouteFocus(focus));
-  }, [focus, toggleFocus]);
+  // Solo pantalla completa: Focus tiene su propio botón y la tecla F.
+  const toggleFullscreen = toggleDocumentFullscreen;
 
   const {
     isPlaying,
@@ -537,7 +526,6 @@ function ReaderView({
     hasStudy: Boolean(study),
     toggleStudyBookmark,
     toggleSlideshow,
-    toggleFullscreen,
     setMode,
     spreadCapable,
     spread,

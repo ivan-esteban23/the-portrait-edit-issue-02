@@ -15,6 +15,7 @@ import {
   Link,
   useLocation,
   useNavigate,
+  useNavigationType,
   useSearchParams,
 } from "react-router-dom";
 import { assetUrl, currentIssue, prompts } from "@/content";
@@ -47,6 +48,8 @@ const ImageLightbox = lazy(() =>
 
 // Filter value for studies without a recorded --ar parameter.
 const NOT_RECORDED = "none";
+// Retardo con el que el texto del buscador se copia a ?q= (A-01).
+const QUERY_SYNC_DELAY = 150;
 
 export function ArchiveEntry() {
   const location = useLocation();
@@ -110,6 +113,9 @@ export function ArchivePage() {
     restore: returnContext ? { ...remembered, ...returnContext } : null,
   });
   function resetArchive() {
+    cancelQuerySync();
+    setDraftQuery("");
+    lastWrittenQuery.current = "";
     memory.pause();
     clearArchiveMemory();
     setTagsExpanded(false);
@@ -189,6 +195,70 @@ export function ArchivePage() {
     setPrintProgress(null);
   }
   const [search, setSearch] = useSearchParams();
+  const navigationType = useNavigationType();
+
+  // A-01: el campo de búsqueda vive en estado local para no perder
+  // pulsaciones; la URL (?q=) se actualiza con debounce y replace:true.
+  const urlQuery = search.get("q") ?? "";
+  const [draftQuery, setDraftQuery] = useState(urlQuery);
+  const draftRef = useRef(draftQuery);
+  draftRef.current = draftQuery;
+  const searchRef = useRef(search);
+  searchRef.current = search;
+  // Último ?q= escrito por esta página: distingue nuestro propio eco en la
+  // URL de un cambio externo (atrás/adelante, enlaces, reinicio).
+  const lastWrittenQuery = useRef(urlQuery);
+  const queryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function cancelQuerySync() {
+    if (queryTimer.current) clearTimeout(queryTimer.current);
+    queryTimer.current = null;
+  }
+  function withQuery(params: URLSearchParams, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set("q", value);
+    else next.delete("q");
+    return next;
+  }
+  // Parámetros actuales con el texto que se está escribiendo, aunque el
+  // debounce aún no lo haya llevado a la URL.
+  const liveParams = () => withQuery(searchRef.current, draftRef.current);
+  const liveSearch = useMemo(
+    () => withQuery(search, draftQuery),
+    [search, draftQuery],
+  );
+  function commitSearch(next: URLSearchParams) {
+    cancelQuerySync();
+    const value = next.get("q") ?? "";
+    draftRef.current = value;
+    setDraftQuery(value);
+    lastWrittenQuery.current = value;
+    setSearch(next, { replace: true, state: {} });
+  }
+  function typeQuery(value: string) {
+    draftRef.current = value;
+    setDraftQuery(value);
+    cancelQuerySync();
+    queryTimer.current = setTimeout(() => {
+      queryTimer.current = null;
+      if ((searchRef.current.get("q") ?? "") === value) return;
+      lastWrittenQuery.current = value;
+      setSearch(withQuery(searchRef.current, value), {
+        replace: true,
+        state: {},
+      });
+    }, QUERY_SYNC_DELAY);
+  }
+  useEffect(() => {
+    // Historial (POP) o navegación ajena: el campo refleja la URL.
+    if (navigationType !== "POP" && urlQuery === lastWrittenQuery.current)
+      return;
+    cancelQuerySync();
+    draftRef.current = urlQuery;
+    setDraftQuery(urlQuery);
+    lastWrittenQuery.current = urlQuery;
+  }, [location.key]);
+  useEffect(() => cancelQuerySync, []);
+
   const {
     isSaved,
     toggleSaved,
@@ -230,7 +300,9 @@ export function ArchivePage() {
     if (batchTimer.current) clearTimeout(batchTimer.current);
   }, [selectedIds]);
 
-  const query = search.get("q") ?? "",
+  // Resultados, chips y recuento siguen a la URL (con debounce); el campo
+  // muestra el texto vivo (draftQuery).
+  const query = urlQuery,
     tag = search.get("tag") ?? "",
     model = search.get("model") ?? "",
     aspectRatio = search.get("ar") ?? "",
@@ -386,10 +458,10 @@ export function ArchivePage() {
   ]);
 
   function filter(key: string, value: string) {
-    const next = new URLSearchParams(search);
+    const next = liveParams();
     if (value) next.set(key, value);
     else next.delete(key);
-    setSearch(next, { replace: true, state: {} });
+    commitSearch(next);
   }
 
   const toggleSelectPrompt = (id: string) => {
@@ -472,8 +544,8 @@ export function ArchivePage() {
               ref={searchInput}
               type="search"
               placeholder={t("Light, texture, study number…")}
-              value={query}
-              onChange={(e) => filter("q", e.target.value)}
+              value={draftQuery}
+              onChange={(e) => typeQuery(e.target.value)}
             />
           </label>
           <button
@@ -483,7 +555,7 @@ export function ArchivePage() {
             onClick={() =>
               window.dispatchEvent(
                 new CustomEvent("portrait:search-studies", {
-                  detail: { query },
+                  detail: { query: draftQuery },
                 }),
               )
             }
@@ -496,7 +568,7 @@ export function ArchivePage() {
             <summary>Explore themes</summary>
             <EditorialSelections
               active={selection?.id}
-              search={search.toString()}
+              search={liveSearch.toString()}
             />
           </details>
           <details
@@ -513,9 +585,9 @@ export function ArchivePage() {
               onReset={resetArchive}
             />
             <VisualFilters
-              search={search}
+              search={liveSearch}
               isSaved={isSaved}
-              onChange={(next) => setSearch(next, { replace: true, state: {} })}
+              onChange={commitSearch}
             />
             <div className="archive-order">
               <label>
@@ -922,15 +994,20 @@ export function ArchivePage() {
               )
                 return;
               event.preventDefault();
+              // Lleva a la URL el texto pendiente del debounce antes de salir.
+              cancelQuerySync();
+              const live = liveParams().toString();
+              const liveSearchString = live ? `?${live}` : "";
+              lastWrittenQuery.current = draftRef.current;
               memory.remember(p.id);
               const archiveContext = {
-                search: location.search,
+                search: liveSearchString,
                 scrollY: window.scrollY,
                 studyId: p.id,
                 tagsExpanded,
               };
               // Snapshot the existing entry so native Back restores it too.
-              navigate(location.pathname + location.search, {
+              navigate(location.pathname + liveSearchString, {
                 replace: true,
                 state: { archiveReturn: archiveContext },
               });

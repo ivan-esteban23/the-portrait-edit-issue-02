@@ -17,7 +17,7 @@ export function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
     { key: "← / K", label: "Previous page" },
     { key: "Home / End", label: "First / Last page" },
     { key: "P", label: "Play / Pause presentation slideshow" },
-    { key: "F", label: "Toggle fullscreen reading" },
+    { key: "F", label: "Toggle Focus mode" },
     { key: "T", label: "Open Table of Contents" },
     { key: "R", label: "Toggle Reading View / Original Page" },
     { key: "S", label: "Toggle Two-Page Spread (Desktop)" },
