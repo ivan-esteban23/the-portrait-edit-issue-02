@@ -204,6 +204,13 @@ function ReaderView({
     }
   }, []);
 
+  // The swipe hint shows once and leaves by itself so it never covers the page.
+  useEffect(() => {
+    if (!showTouchHint) return;
+    const timer = window.setTimeout(dismissTouchHint, 7000);
+    return () => window.clearTimeout(timer);
+  }, [showTouchHint, dismissTouchHint]);
+
   const { soundEnabled, toggleSound, playPaperTurn } = useSoundEffect();
   useEffect(() => {
     const syncSoundscape = (event: Event) =>

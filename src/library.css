@@ -279,7 +279,7 @@
   background: var(--surface);
 }
 .reading-layout figcaption {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   padding-top: 12px;
 }
@@ -300,7 +300,7 @@
   margin-bottom: 32px;
 }
 .reading-layout h2 {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 20px;
