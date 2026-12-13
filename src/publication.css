@@ -1643,7 +1643,7 @@
     margin: 10px 0 14px;
   }
   .publication--editorial:not(:has(.home-hero)) .masthead nav a {
-    min-height: 44px;
+    min-height: 48px;
   }
   .publication--editorial:not(:has(.home-hero)) .masthead-utilities {
     min-height: 46px;
