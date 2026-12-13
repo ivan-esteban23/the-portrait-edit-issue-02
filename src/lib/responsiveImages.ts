@@ -31,11 +31,16 @@ const sizes: Record<ImageKind, string> = {
 
 export function responsiveImageProps(path: string, kind: ImageKind) {
   const metadata = (
-    dimensions as Record<string, { width: number; height: number }>
+    dimensions as Record<
+      string,
+      { width: number; height: number; color?: string }
+    >
   )[path];
   if (!metadata) return {};
-  const { width, height } = metadata;
-  if (import.meta.env.DEV) return { width, height };
+  const { width, height, color } = metadata;
+  // Average colour of the portrait: visible while the image loads.
+  const style = color ? { backgroundColor: color } : undefined;
+  if (import.meta.env.DEV) return { width, height, style };
   const filename = path.split("/").pop()!;
   const widths = [
     ...new Set(
@@ -45,6 +50,7 @@ export function responsiveImageProps(path: string, kind: ImageKind) {
   return {
     width,
     height,
+    style,
     srcSet: widths
       .map(
         (w) =>

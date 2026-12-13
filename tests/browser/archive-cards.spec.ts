@@ -87,7 +87,7 @@ for (const viewport of [
   });
 }
 
-test("archive cards preserve full source framing on phones and desktop", async ({
+test("archive cards fill their frame and anchor the crop near the top on phones and desktop", async ({
   page,
 }) => {
   const studyNumbers = [
@@ -109,12 +109,20 @@ test("archive cards preserve full source framing on phones and desktop", async (
         .first();
       const image = card.locator(".study-card-media img");
       await image.scrollIntoViewIfNeeded();
-      const fit = await image.evaluate(
-        (node) => getComputedStyle(node).objectFit,
+      const style = await image.evaluate((node) => {
+        const computed = getComputedStyle(node);
+        return {
+          fit: computed.objectFit,
+          position: computed.objectPosition,
+        };
+      });
+      expect(style.fit, `Study ${studyNumber} at ${viewport.width}px`).toBe(
+        "cover",
       );
-      expect(fit, `Study ${studyNumber} at ${viewport.width}px`).toBe(
-        "contain",
-      );
+      expect(
+        style.position,
+        `Study ${studyNumber} at ${viewport.width}px`,
+      ).toBe("50% 20%");
     }
   }
 });

@@ -267,7 +267,8 @@
     background: var(--surface);
   }
   .archive .archive-grid .study-card-media img {
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center 20%;
   }
   .chapter-directory a {
     font-family: var(--serif);
@@ -1642,10 +1643,24 @@
     font-size: clamp(32px, 4.2vw, 56px);
     margin: 10px 0 14px;
   }
+  .publication--editorial:not(:has(.home-hero)) .masthead .wordmark-issue {
+    font-size: max(0.2em, 12px);
+  }
   .publication--editorial:not(:has(.home-hero)) .masthead nav a {
     min-height: 48px;
   }
   .publication--editorial:not(:has(.home-hero)) .masthead-utilities {
     min-height: 46px;
+  }
+}
+
+/* Mobile: shorter intro in the archive and a tighter interior masthead. */
+@media screen and (max-width: 767px) {
+  .archive > header .editorial-intro {
+    display: none;
+  }
+  .publication--editorial:not(:has(.home-hero)) .masthead .wordmark {
+    font-size: clamp(28px, 7.5vw, 40px);
+    margin: 12px 0;
   }
 }

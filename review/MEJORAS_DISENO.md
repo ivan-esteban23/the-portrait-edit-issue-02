@@ -285,7 +285,7 @@ Ninguna mejora toca `.github/workflows`, `legacy/`, el contenido JSON ni los con
 | 4 | Placeholder de color dominante en `<img>` diferidas (I-2, I-4) | A | M | `src/lib/responsiveImages.ts`, script que genera `src/content/imageDimensions.json`, `StudyCard.tsx`, `EditorialSelections.tsx` |
 | 5 | `object-fit: cover` con foco en la cara en rejillas; `contain` solo en detalle y lightbox (I-1) | A | S | `src/library.css`/`src/styles.css` (tarjetas), `src/components/StudyCard.tsx` |
 | 6 | Archivo móvil: intro compacta, desplegables agrupados en "Filters" y placeholder corto (A-1, A-2) | A | M | `src/pages/ArchivePage.tsx`, `src/components/StudySearch.tsx`, `src/library.css`, `src/discovery.css` |
-| 7 | `fetchpriority="high"` y preload de la imagen LCP en home y estudio | M | S | `src/pages/HomePage.tsx`, `src/components/Study.tsx` |
+| 7 | ~~`fetchpriority="high"` y preload de la imagen LCP en home y estudio~~ (error del informe, ver estado) | M | S | `src/pages/HomePage.tsx`, `src/components/Study.tsx` |
 | 8 | Masthead compacta en páginas interiores (escritorio ≤140 px; móvil ocultar al bajar) para que el retrato entre en la primera pantalla (E-5, móvil) | A | M | `src/App.tsx` (masthead), `src/publication.css`, `src/editorial.css` |
 | 9 | Unificar la masthead del lector con la del sitio (N-1) | M | M | `src/editorial.css` (`.publication:has(.reader)`), `src/publication.css` |
 | 10 | Quitar o atenuar el marco coral del lienzo del lector y mostrarlo solo con `:focus-visible` (C-3) | M | S | `src/styles.css` (reader canvas), `src/components/Reader.tsx` |
@@ -294,7 +294,7 @@ Ninguna mejora toca `.github/workflows`, `legacy/`, el contenido JSON ni los con
 | 13 | Un solo ancho de contenedor por página en la home (E-1) y variables `--container-*` | M | M | `src/editorial.css`, `src/publication.css`, `src/discovery.css` |
 | 14 | Tokens de color semánticos y un solo acento por tema; eliminar hex sueltos (C-1) | M | M | `src/styles.css` (`:root`), `src/publication.css`, `src/editorial.css` |
 | 15 | Paginación "Show more" o `content-visibility` en el archivo (A-3) | M | M | `src/pages/ArchivePage.tsx`, `src/library.css` |
-| 16 | Corregir la deuda de contraste de la barra del lector en claro (C-2) | M | S | `src/styles.css` (`#reader-toolbar`, `--muted` claro) |
+| 16 | ~~Corregir la deuda de contraste de la barra del lector en claro (C-2)~~ (ya resuelto, ver estado) | M | S | `src/styles.css` (`#reader-toolbar`, `--muted` claro) |
 | 17 | Navegación de secuencia equilibrada, con el hueco de Previous reservado (E-4) | B | S | `src/pages/StudyPage.tsx`, `src/editorial.css` |
 | 18 | Unificar las voces display de la home: una para secciones y otra para tarjetas (T-4); índice del estudio en sans (T-5) | B | S | `src/discovery.css`, `src/editorial.css` |
 | 19 | Afordancia de "Inside the issue" (flecha/subrayado) y borde visible en el botón secundario (N-3, C-4) | B | S | `src/pages/HomePage.tsx`, `src/editorial.css` |
@@ -311,3 +311,23 @@ sistema y conviene hacerlas en ramas aparte, con capturas antes/después.
 cubre tipografía, jerarquía, foco, objetivos táctiles y overflow) y
 `npm run audit:accessibility`. Además, capturas antes/después con las mismas 20
 combinaciones de este informe.
+
+## Estado de implementación
+
+Primera tanda (PR #70) y segunda tanda (rama `mejoras-diseno-2`).
+
+| # | Estado | Nota |
+| --- | --- | --- |
+| 1 | Hecho | "02" del wordmark a 12 px mínimo en móvil y en escritorio |
+| 2 | Parcial | Se igualó el tamaño de texto (16 px) de Save study y Share con Copy link. La desalineación vertical descrita no existe hoy |
+| 3 | Hecho | Textos de 10/11 px subidos a 12 px |
+| 4 | Hecho | Color medio de cada retrato en `imageDimensions.json`, usado como fondo mientras carga |
+| 5 | Hecho solo en el archivo | `cover` con `object-position: center 20%` en la rejilla del archivo; el recorte llega al 25 % en la mayoría de estudios y al 40 % en el 84. Revierte el criterio del commit #37; detalle, lector y "Selected studies" siguen en `contain` |
+| 6 | Parcial | Placeholder corto e introducción oculta en móvil. Agrupar los desplegables en "Filters" queda pendiente por riesgo |
+| 7 | Error del informe | La imagen principal de la home y la del estudio ya llevan `fetchpriority="high"` |
+| 8 | Hecho | Cabecera compacta en páginas interiores (escritorio y móvil) |
+| 10 | Hecho | Marco del lienzo solo con `:focus-visible` |
+| 11 | Parcial | Se corrigió `fadeIn` y la píldora se retira sola. Falta sugerir el modo texto en páginas de índice |
+| 12 | Hecho | Degradado de desbordamiento en la tira de capítulos |
+| 16 | Ya resuelto | Una prueba existente exige `--muted` `#54524e` con ratio ≥ 4,7. El 4,39:1 venía de documentación antigua |
+| 9, 13, 14, 15, 17-21 | Pendiente | |

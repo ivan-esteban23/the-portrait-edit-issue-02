@@ -543,7 +543,9 @@ export function ArchivePage() {
             <input
               ref={searchInput}
               type="search"
-              placeholder={t("Light, texture, study number…")}
+              placeholder={
+                tablet ? t("Light, texture, study number…") : t("Search studies")
+              }
               value={draftQuery}
               onChange={(e) => typeQuery(e.target.value)}
             />

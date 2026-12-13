@@ -32,9 +32,18 @@ for (const image of references) {
     width: meta.width,
     height: meta.height,
   };
+  // Average colour (1x1 downscale) used as the image's placeholder background.
+  const { data } = await sharp(join(sourceDirectory, image))
+    .removeAlpha()
+    .resize(1, 1, { fit: "cover" })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   dimensions[image] = {
     width: dimensions[image].width,
     height: dimensions[image].height,
+    color: `#${[...data.subarray(0, 3)]
+      .map((value) => value.toString(16).padStart(2, "0"))
+      .join("")}`,
   };
 }
 if (process.argv.includes("--metadata-only")) {
