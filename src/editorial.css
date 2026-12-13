@@ -1183,3 +1183,11 @@
   .archive > header h1 { font-size: 2.25rem; }
   .archive > header .editorial-intro { font-size: 1rem; line-height: 1.35; }
 }
+
+/* Study page: sibling header actions share one text size (Copy link is 16px). */
+@media screen {
+  .standalone-study .study-header-actions .study-bookmark-toggle,
+  .standalone-study .study-header-actions .study-share-btn {
+    font-size: 1rem;
+  }
+}
