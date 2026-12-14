@@ -1,3 +1,4 @@
+import { openArchiveFilters } from "./helpers/archive-filters";
 import { test, expect } from "@playwright/test";
 
 test("Discord command selections follow card toggles and live Studio presets", async ({
@@ -116,6 +117,7 @@ test("Archive print keeps the current filter and renders a clean two-column cont
   });
   await page.goto("prompts?q=Frost%20Fantasy%20Portrait");
   await expect(page.locator(".archive-grid .study-card")).toHaveCount(1);
+  await openArchiveFilters(page);
   await page.getByText("Archive tools", { exact: true }).click();
   await page
     .getByRole("button", { name: "Print Contact Sheet 🖨", exact: true })

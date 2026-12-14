@@ -1,3 +1,7 @@
+import {
+  openArchiveFilters,
+  setArchiveFilters,
+} from "./helpers/archive-filters";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -186,6 +190,7 @@ test("archive entry stays compact from small phones through 8K CSS viewports", a
     await expect(
       page.getByRole("button", { name: "Select Prompts", exact: true }),
     ).toBeHidden();
+    await openArchiveFilters(page);
     await filters.click();
     await expect(
       page.getByRole("combobox", { name: "Style / tag" }),
@@ -210,6 +215,7 @@ test("archive entry stays compact from small phones through 8K CSS viewports", a
     ).toBeVisible();
     await noOverflow(page);
     await tools.click();
+    await setArchiveFilters(page, false);
   }
   await info.attach("archive-css-viewport-measurements", {
     body: JSON.stringify(measurements, null, 2),
@@ -245,6 +251,7 @@ test("archive entry also fits representative DPR 2 phone, tablet, and laptop vie
       expect(metrics.documentWidth).toBeLessThanOrEqual(viewport.width);
       expect(metrics.firstCardY).toBeLessThan(viewport.height);
       const filters = page.getByText(/^More filters/);
+      await openArchiveFilters(page);
       await filters.click();
       const style = page.getByRole("combobox", { name: "Style / tag" });
       await expect(style).toBeVisible();
@@ -255,6 +262,7 @@ test("archive entry also fits representative DPR 2 phone, tablet, and laptop vie
       await noOverflow(page);
       measurements.push({ ...metrics, styleWidth });
       await filters.click();
+      await setArchiveFilters(page, false);
     }
     await info.attach("archive-dpr-2-measurements", {
       body: JSON.stringify(measurements, null, 2),
@@ -271,6 +279,10 @@ test("archive disclosures work by keyboard and keep URL filters visible when clo
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("prompts?q=Frost&model=Unspecified&ar=none");
   const filters = page.locator("summary").filter({ hasText: "More filters" });
+  const panel = page.getByRole("button", { name: /^Filters/ });
+  await panel.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel).toHaveAttribute("aria-expanded", "true");
   await filters.focus();
   await page.keyboard.press("Enter");
   await expect(

@@ -1,3 +1,4 @@
+import { openArchiveFilters } from "./helpers/archive-filters";
 import { test, expect } from "@playwright/test";
 import study from "../../src/content/prompts/issue-02-study-001.json" with { type: "json" };
 
@@ -153,6 +154,7 @@ test("empty collections explain active filters, support named collections, and B
     "Active filters remain applied: Style: #moody.",
   );
 
+  await openArchiveFilters(page);
   await page.getByText("Archive tools", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Moodboard collection", exact: true })

@@ -28,6 +28,7 @@ import {
   chapterAt,
   issues,
   pageEyebrow,
+  isSmallPrintPage,
   prompts,
   readerPath,
 } from "@/content";
@@ -750,6 +751,7 @@ function ReaderView({
             issue={issue}
             label={pageEyebrow(issue, page)}
             onInspect={handleInspect}
+            suggestText={small && isSmallPrintPage(page)}
           />
         )}
       </div>

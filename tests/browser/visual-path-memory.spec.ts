@@ -1,3 +1,4 @@
+import { openArchiveFilters } from "./helpers/archive-filters";
 import { expect, test } from "@playwright/test";
 import { starterPath } from "../../src/content/starterPath";
 import portrait from "../../src/content/prompts/issue-02-study-004.json" with { type: "json" };
@@ -11,6 +12,7 @@ test("visual qualities combine, update counts, scope search and clear cleanly", 
   page,
 }) => {
   await page.goto("prompts");
+  await openArchiveFilters(page);
   await page.locator(".visual-filter-details>summary").click();
   const visual = page.getByRole("region", {
     name: "Follow the light. Find the frame.",
@@ -50,6 +52,7 @@ test("visual qualities combine, update counts, scope search and clear cleanly", 
     .getByRole("button", { name: "Reset all filters", exact: true })
     .click();
   await expect(page.locator(".results-count")).toHaveText("165 studies");
+  await openArchiveFilters(page);
   await page.locator(".visual-filter-details>summary").click();
   await page.getByRole("button", { name: "Soft studio", exact: true }).click();
   await page

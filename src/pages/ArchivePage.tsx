@@ -103,6 +103,16 @@ export function ArchivePage() {
     () => returnContext?.tagsExpanded ?? false,
   );
   const visualDetails = useRef<HTMLDetailsElement>(null);
+  // Móvil: los tres desplegables viven en un panel "Filters". Se abre solo si
+  // la vista recordada lo tenía abierto o si hay filtros visuales en la URL
+  // (los mismos casos en que "More filters" ya se abría solo).
+  const [filtersOpen, setFiltersOpen] = useState(() => {
+    const restore = returnContext ? { ...remembered, ...returnContext } : null;
+    const saved = restore?.filtersOpen ?? restore?.visualOpen;
+    if (typeof saved === "boolean") return saved;
+    const params = new URLSearchParams(location.search);
+    return visualFacets.some((f) => params.has(f.key));
+  });
   const memory = useArchiveMemory({
     search: location.search,
     locationKey: location.key,
@@ -110,6 +120,8 @@ export function ArchivePage() {
     searchInput,
     visualDetails,
     tagsExpanded,
+    filtersOpen,
+    restoreFiltersOpen: setFiltersOpen,
     restore: returnContext ? { ...remembered, ...returnContext } : null,
   });
   function resetArchive() {
@@ -327,6 +339,9 @@ export function ArchivePage() {
     visualFacets.filter((f) =>
       f.options.some((o) => o.id === search.get(f.key)),
     ).length;
+
+  // Lo que el panel "Filters" de móvil esconde: temas y filtros secundarios.
+  const panelFilterCount = secondaryFilterCount + (selection ? 1 : 0);
 
   const tags = useMemo(
     () => [...new Set(prompts.flatMap((p) => p.tags))].sort(),
@@ -565,7 +580,26 @@ export function ArchivePage() {
             Suggestions ↗
           </button>
         </div>
-        <div className="archive-disclosures">
+        <button
+          type="button"
+          className="archive-filters-toggle"
+          aria-expanded={filtersOpen}
+          aria-controls="archive-disclosures"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <span>
+            Filters
+            {panelFilterCount > 0 && ` (${panelFilterCount})`}
+            {selectionMode ? " · Selecting" : ""}
+          </span>
+          <span className="archive-filters-toggle-icon" aria-hidden="true">
+            {filtersOpen ? "−" : "+"}
+          </span>
+        </button>
+        <div
+          id="archive-disclosures"
+          className={`archive-disclosures${filtersOpen ? " is-open" : ""}`}
+        >
           <details className="archive-disclosure editorial-disclosure">
             <summary>Explore themes</summary>
             <EditorialSelections

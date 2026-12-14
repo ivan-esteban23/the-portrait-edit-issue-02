@@ -1,3 +1,4 @@
+import { openArchiveFilters } from "./helpers/archive-filters";
 import { openReaderTools } from "./helpers/reader-tools";
 import { test, expect, type Locator } from "@playwright/test";
 const reader = "issues/the-prompt-issue/pages/60";
@@ -202,6 +203,7 @@ test("Archive multi-select mode and floating batch actions toolbar", async ({
   page,
 }) => {
   await page.goto("prompts?q=Frost%20Fantasy%20Portrait");
+  await openArchiveFilters(page);
   await page.getByText("Archive tools", { exact: true }).click();
   const selectModeBtn = page.getByRole("button", {
     name: "Select Prompts",

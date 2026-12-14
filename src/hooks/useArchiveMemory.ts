@@ -13,6 +13,8 @@ export function useArchiveMemory({
   searchInput,
   visualDetails,
   tagsExpanded,
+  filtersOpen,
+  restoreFiltersOpen,
   restore,
 }: {
   search: string;
@@ -21,6 +23,8 @@ export function useArchiveMemory({
   searchInput: RefObject<HTMLInputElement | null>;
   visualDetails: RefObject<HTMLDetailsElement | null>;
   tagsExpanded: boolean;
+  filtersOpen: boolean;
+  restoreFiltersOpen: (open: boolean) => void;
   restore: ArchiveMemoryView | null;
 }) {
   const navigationType = useNavigationType(),
@@ -29,8 +33,8 @@ export function useArchiveMemory({
     restoring = useRef(false),
     paused = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const current = useRef({ search, tagsExpanded });
-  current.current = { search, tagsExpanded };
+  const current = useRef({ search, tagsExpanded, filtersOpen });
+  current.current = { search, tagsExpanded, filtersOpen };
   const snapshot = (studyId?: string) => {
     if (paused.current || restoring.current || !root.current) return;
     const old = archiveMemoryView(current.current.search),
@@ -50,6 +54,7 @@ export function useArchiveMemory({
       anchorOffset: anchor?.getBoundingClientRect().top,
       viewportWidth: innerWidth,
       visualOpen: visualDetails.current?.open,
+      filtersOpen: current.current.filtersOpen,
     });
   };
   const snapshotRef = useRef(snapshot);
@@ -63,6 +68,9 @@ export function useArchiveMemory({
     if (!restoring.current || !restore) return;
     if (visualDetails.current && typeof restore.visualOpen === "boolean")
       visualDetails.current.open = restore.visualOpen;
+    // El panel "Filters" (móvil) vuelve al estado guardado antes de restaurar el scroll.
+    const panelOpen = restore.filtersOpen ?? restore.visualOpen;
+    if (typeof panelOpen === "boolean") restoreFiltersOpen(panelOpen);
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         if (token !== generation.current || !restoring.current) return;
