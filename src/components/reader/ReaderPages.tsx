@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { assetUrl, pageEyebrow } from "@/content";
 import type { Issue } from "@/content/schema";
 import { Button } from "../ui/button";
+import { IconText } from "../ui/IconText";
 
 export function RawText({
   page,
@@ -56,16 +57,44 @@ export function PageFallback({
   issue,
   label,
   onInspect,
+  suggestText = false,
 }: {
   page: number;
   issue: Issue;
   label: string;
   onInspect?: (page: number) => void;
+  /** Páginas de letra pequeña en móvil: ofrecer la lectura como texto. */
+  suggestText?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const textDetails = useRef<HTMLDetailsElement>(null);
+  const readAsText = () => {
+    const details = textDetails.current;
+    if (!details) return;
+    details.open = true;
+    setOpen(true);
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    requestAnimationFrame(() => {
+      details.scrollIntoView({
+        block: "start",
+        behavior: reduce ? "auto" : "smooth",
+      });
+      details.querySelector("summary")?.focus({ preventScroll: true });
+    });
+  };
   return (
     <div className="page-fallback">
       <p className="page-eyebrow">{label}</p>
+      {suggestText && !open && (
+        <p className="read-as-text-hint">
+          <span>Small print on this page.</span>
+          <Button type="button" variant="outline" onClick={readAsText}>
+            <IconText>Read as text ↓</IconText>
+          </Button>
+        </p>
+      )}
       <OriginalPage
         page={page}
         issue={issue}
@@ -74,6 +103,7 @@ export function PageFallback({
       />
       <p className="page-hint">Tap the page to inspect · pinch to zoom</p>
       <details
+        ref={textDetails}
         className="extracted-text page-text-details"
         onToggle={(event) => setOpen(event.currentTarget.open)}
       >

@@ -314,7 +314,7 @@ combinaciones de este informe.
 
 ## Estado de implementación
 
-Primera tanda (PR #70) y segunda tanda (rama `mejoras-diseno-2`).
+Primera tanda (PR #70), segunda tanda (PR #71) y tercera tanda (rama `mejoras-diseno-3`).
 
 | # | Estado | Nota |
 | --- | --- | --- |
@@ -323,11 +323,12 @@ Primera tanda (PR #70) y segunda tanda (rama `mejoras-diseno-2`).
 | 3 | Hecho | Textos de 10/11 px subidos a 12 px |
 | 4 | Hecho | Color medio de cada retrato en `imageDimensions.json`, usado como fondo mientras carga |
 | 5 | Hecho solo en el archivo | `cover` con `object-position: center 20%` en la rejilla del archivo; el recorte llega al 25 % en la mayoría de estudios y al 40 % en el 84. Revierte el criterio del commit #37; detalle, lector y "Selected studies" siguen en `contain` |
-| 6 | Parcial | Placeholder corto e introducción oculta en móvil. Agrupar los desplegables en "Filters" queda pendiente por riesgo |
+| 6 | Hecho | Placeholder corto e introducción oculta en móvil. En móvil, Explore themes, More filters y Archive tools van dentro de un panel "Filters" con recuento; su estado se guarda en la memoria del archivo para que volver de un estudio restaure panel, scroll y foco. Escritorio y tableta no cambian. La primera tarjeta sube unos 19 px (623 → 604 a 390×844) |
 | 7 | Error del informe | La imagen principal de la home y la del estudio ya llevan `fetchpriority="high"` |
 | 8 | Hecho | Cabecera compacta en páginas interiores (escritorio y móvil) |
 | 10 | Hecho | Marco del lienzo solo con `:focus-visible` |
-| 11 | Parcial | Se corrigió `fadeIn` y la píldora se retira sola. Falta sugerir el modo texto en páginas de índice |
+| 11 | Hecho | Se corrigió `fadeIn` y la píldora se retira sola. En móvil, las páginas 2-13 (carta, glosario y contenidos) muestran "Small print on this page. Read as text", que abre el texto de la página y le pasa el foco |
 | 12 | Hecho | Degradado de desbordamiento en la tira de capítulos |
 | 16 | Ya resuelto | Una prueba existente exige `--muted` `#54524e` con ratio ≥ 4,7. El 4,39:1 venía de documentación antigua |
-| 9, 13, 14, 15, 17-21 | Pendiente | |
+| 9 | Hecho | El lector usa las reglas de masthead del sitio (tipografía, orden de enlaces y estado activo) con un wordmark menor: 40 px en escritorio, 28 px en tableta y 27 px en móvil. Altura: 90 → 121 px en escritorio, 195 → 132 px en tableta y 127 → 118 px en móvil |
+| 13, 14, 15, 17-21 | Pendiente | |

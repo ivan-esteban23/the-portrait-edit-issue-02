@@ -1,3 +1,4 @@
+import { openArchiveFilters } from "./helpers/archive-filters";
 import { test, expect, type Page } from "@playwright/test";
 
 // A-01: el buscador del archivo no puede perder pulsaciones a ninguna velocidad.
@@ -90,6 +91,7 @@ test("in-app Back/Forward between pushed archive entries updates the field", asy
   await expect.poll(() => urlQuery(page)).toBe("silver");
 
   // Un enlace de selección editorial añade una entrada nueva al historial.
+  await openArchiveFilters(page);
   await page.getByText("Explore themes").click();
   await page.locator("a.editorial-selection").first().click();
   await expect(page).toHaveURL(/selection=/);

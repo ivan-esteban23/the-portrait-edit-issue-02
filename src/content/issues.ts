@@ -37,6 +37,9 @@ export function chapterAt(issue: typeof currentIssue, page: number) {
   );
 }
 
+/** Carta del editor, glosario y contenidos: texto denso que en móvil se lee mal como imagen. */
+export const isSmallPrintPage = (page: number) => page >= 2 && page <= 13;
+
 /** Human label for pages that have no study record (text-mode fallback). */
 export function pageEyebrow(issue: typeof currentIssue, page: number) {
   if (page === 1) return "Cover";

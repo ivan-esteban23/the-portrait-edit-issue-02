@@ -4,6 +4,8 @@ export interface ArchiveMemoryView extends ArchiveContext {
   anchorId?: string;
   anchorOffset?: number;
   visualOpen?: boolean;
+  /** Panel "Filters" del archivo en móvil. */
+  filtersOpen?: boolean;
   viewportWidth?: number;
 }
 export function archiveQuery(search: string) {
@@ -49,6 +51,10 @@ export function readArchiveMemory(): ArchiveMemoryView[] {
           visualOpen:
             typeof extra.visualOpen === "boolean"
               ? extra.visualOpen
+              : undefined,
+          filtersOpen:
+            typeof extra.filtersOpen === "boolean"
+              ? extra.filtersOpen
               : undefined,
           viewportWidth: Number.isFinite(extra.viewportWidth)
             ? extra.viewportWidth
