@@ -4,10 +4,16 @@ import postcss from "postcss";
 import { expect, test } from "vitest";
 
 const css = postcss.parse(readFileSync("src/styles.css", "utf8"));
-function tokensFor(theme: string) {
+const tokenCss = postcss.parse(readFileSync("src/tokens.css", "utf8"));
+function tokensFor(theme: string, highContrast = false) {
   const tokens: Record<string, string> = {};
   for (const selector of [":root", `:root[data-theme="${theme}"]`])
-    css.walkRules(selector, (rule) => {
+    tokenCss.walkRules((rule) => {
+      const inMedia =
+        rule.parent?.type === "atrule" &&
+        (rule.parent as postcss.AtRule).params === "(prefers-contrast: more)";
+      if (!rule.selectors.includes(selector) || (inMedia && !highContrast))
+        return;
       rule.walkDecls((declaration) => {
         if (declaration.prop.startsWith("--"))
           tokens[declaration.prop] = declaration.value;
@@ -15,7 +21,7 @@ function tokensFor(theme: string) {
     });
   const resolve = (value: string): string =>
     value.replace(/var\((--[\w-]+)\)/g, (_, token: string) =>
-      resolve(tokens[token]),
+      resolve(tokens[token] ?? token),
     );
   return Object.fromEntries(
     Object.entries(tokens).map(([token, value]) => [token, resolve(value)]),
@@ -62,23 +68,42 @@ test.each(["light", "dark"])(
           contrast(rgb(tokens[foreground]), rgb(tokens[background])),
           `${theme}: ${foreground} on ${background}`,
         ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(rgb(tokens["--on-accent"]), rgb(tokens["--accent"])),
+      `${theme}: button label on accent`,
+    ).toBeGreaterThanOrEqual(4.5);
   },
 );
 
 test.each(["light", "dark"])(
-  "%s image labels retain contrast over the brightest image, including grain",
+  "%s high-contrast text reaches 7:1 on every shared surface",
+  (theme) => {
+    const tokens = tokensFor(theme, true);
+    for (const foreground of ["--text", "--muted", "--idle-text", "--accent"])
+      for (const background of [
+        "--bg",
+        "--surface",
+        "--surface-raised",
+        "--surface-hover",
+      ])
+        expect(
+          contrast(rgb(tokens[foreground]), rgb(tokens[background])),
+          `${theme}: ${foreground} on ${background}`,
+        ).toBeGreaterThanOrEqual(7);
+    expect(
+      contrast(rgb(tokens["--on-accent"]), rgb(tokens["--accent"])),
+    ).toBeGreaterThanOrEqual(7);
+  },
+);
+
+test.each(["light", "dark"])(
+  "%s image labels retain contrast over the brightest image",
   (theme) => {
     const tokens = tokensFor(theme);
     const alpha = Number(tokens["--image-scrim"].match(/(\d+)%/)![1]) / 100;
     const background = [255, 255, 255].map((channel) => channel * (1 - alpha));
     const foreground = rgb(tokens["--image-label"]);
-    const grainForeground = foreground.map((channel) => channel * 0.975);
-    const grainBackground = background.map(
-      (channel) => channel * 0.975 + 255 * 0.025,
-    );
-    expect(contrast(grainForeground, grainBackground)).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
     let draggingBackground = "";
     css.walkRules(
       ".split-curtain-frame.is-dragging .split-handle-thumb",

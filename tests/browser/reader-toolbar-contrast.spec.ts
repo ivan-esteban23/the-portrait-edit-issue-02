@@ -31,7 +31,7 @@ test("reader toolbar preserves contrast in light and dark responsive states", as
           muted: getComputedStyle(node).getPropertyValue("--muted").trim(),
           background: getComputedStyle(node).backgroundColor,
         }));
-        expect(style.muted).toBe(theme === "light" ? "#54524e" : "#aaa7a2");
+        expect(style.muted).toBe(theme === "light" ? "#5f5f64" : "#a1a1a6");
         expect(style.background).not.toBe("rgba(0, 0, 0, 0)");
         const checks = await checkRenderedContrast(page, []);
         if (width === 1440) {

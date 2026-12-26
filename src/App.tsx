@@ -19,6 +19,7 @@ import {
 import { currentIssue, readerPath } from "./content/issues";
 import { useTheme, type Theme } from "./hooks/useTheme";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { MotionToggle } from "./components/MotionToggle";
 import { Toast } from "./components/ui/Toast";
 import { BOOKMARK_REMOVED, useBookmarks } from "./hooks/useBookmarks";
 import { useLanguage } from "./i18n/LanguageProvider";
@@ -190,10 +191,13 @@ export default function App() {
     };
   }, [readerRoute]);
 
-  const cycleTheme = useCallback(() => {
-    const nextTheme: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-  }, [theme, setTheme]);
+  const cycleTheme = useCallback(
+    (origin?: Element | null) => {
+      const nextTheme: Theme = theme === "dark" ? "light" : "dark";
+      setTheme(nextTheme, origin);
+    },
+    [theme, setTheme],
+  );
 
   const toggleSpreadAction = useCallback(() => {
     try {
@@ -338,7 +342,7 @@ export default function App() {
                 className="masthead-theme-toggle"
                 aria-label={`Color theme: ${theme}. Activate to change theme`}
                 title={`Color theme: ${theme}`}
-                onClick={cycleTheme}
+                onClick={(event) => cycleTheme(event.currentTarget)}
               >
                 <Icon name={theme === "dark" ? "sun" : "moon"} size={18} />
               </button>
@@ -394,6 +398,7 @@ export default function App() {
             <a href="https://github.com/ivan-esteban23/the-portrait-edit">
               <IconText>{t("Source & production notes ↗")}</IconText>
             </a>
+            <MotionToggle />
           </nav>
         </footer>
       )}
@@ -432,7 +437,7 @@ export default function App() {
             isOpen={commandPaletteOpen}
             onClose={() => setCommandPaletteOpen(false)}
             currentTheme={theme}
-            onToggleTheme={cycleTheme}
+            onToggleTheme={() => cycleTheme()}
             onToggleSpread={toggleSpreadAction}
             onToggleFocus={toggleFocusAction}
             onOpenShortcuts={() => setShortcutsOpen(true)}

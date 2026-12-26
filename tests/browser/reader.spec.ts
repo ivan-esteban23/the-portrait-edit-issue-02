@@ -252,7 +252,7 @@ test("explicit themes ignore the OS preference and form controls retain cross-pl
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(16, 16, 16)",
+    "rgb(0, 0, 0)",
   );
   await settings(page);
   for (const control of await page.locator("input,select").all())
@@ -546,7 +546,7 @@ test("theme controls, shortcuts, and browser tabs share the same preference", as
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(246, 243, 236)",
+    "rgb(255, 255, 255)",
   );
   await mastheadTheme.click();
   await expect(mastheadTheme).toHaveAttribute("aria-label", /dark/);
@@ -558,8 +558,9 @@ test("theme controls, shortcuts, and browser tabs share the same preference", as
     await otherTheme.click();
     await expect(mastheadTheme).toHaveAttribute("aria-label", /light/);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    // Without a stored choice the site follows the system again (dark here).
     await other.evaluate(() => localStorage.clear());
-    await expect(mastheadTheme).toHaveAttribute("aria-label", /light/);
+    await expect(mastheadTheme).toHaveAttribute("aria-label", /dark/);
   } finally {
     await other.close();
   }
@@ -575,7 +576,6 @@ test("variable fonts optically adapt between reading and display sizes", async (
   const differences = await page.evaluate(async () => {
     const measured: { family: string; difference: number }[] = [];
     for (const [family, size] of [
-      ["Newsreader Variable", 72],
       ["Inter Variable", 32],
     ] as const) {
       await document.fonts.load(`400 ${size}px "${family}"`);

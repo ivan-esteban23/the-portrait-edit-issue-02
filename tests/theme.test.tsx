@@ -120,6 +120,33 @@ describe("shared editorial themes", () => {
   );
 });
 
+describe("system theme", () => {
+  function stubSystem(dark: boolean) {
+    const media = Object.assign(new EventTarget(), { matches: dark });
+    vi.stubGlobal("matchMedia", (query: string) =>
+      query.includes("color-scheme")
+        ? media
+        : Object.assign(new EventTarget(), { matches: false }),
+    );
+    return (next: boolean) => {
+      media.matches = next;
+      act(() => void media.dispatchEvent(new Event("change")));
+    };
+  }
+
+  it("follows the system until the reader chooses a theme", () => {
+    const setSystemDark = stubSystem(true);
+    const { result } = renderHook(() => useTheme());
+    expect(result.current.theme).toBe("dark");
+    setSystemDark(false);
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("portrait-edit-theme")).toBeNull();
+    act(() => result.current.setTheme("light"));
+    setSystemDark(true);
+    expect(result.current.theme).toBe("light");
+  });
+});
+
 describe("browser toolbar colors", () => {
   const toolbarColors = () =>
     Array.from(
@@ -135,10 +162,10 @@ describe("browser toolbar colors", () => {
       document.head.appendChild(meta);
     }
     const { result } = renderHook(() => useTheme());
-    expect(toolbarColors()).toEqual(["#f6f3ec", "#f6f3ec"]);
+    expect(toolbarColors()).toEqual(["#ffffff", "#ffffff"]);
     for (const [theme, color] of [
-      ["light", "#f6f3ec"],
-      ["dark", "#101010"],
+      ["light", "#ffffff"],
+      ["dark", "#000000"],
     ] as const) {
       act(() => result.current.setTheme(theme));
       expect(toolbarColors()).toEqual([color, color]);
@@ -146,10 +173,10 @@ describe("browser toolbar colors", () => {
     }
   });
 
-  it("creates a paper toolbar color by default without consulting the OS", () => {
+  it("creates a white toolbar color by default on a light system", () => {
     const { unmount } = renderHook(() => useTheme());
-    expect(toolbarColors()).toEqual(["#f6f3ec"]);
+    expect(toolbarColors()).toEqual(["#ffffff"]);
     unmount();
-    expect(toolbarColors()).toEqual(["#f6f3ec"]);
+    expect(toolbarColors()).toEqual(["#ffffff"]);
   });
 });
