@@ -208,10 +208,10 @@ export async function exportStudyRecipeCard(
   const eyebrowText = `STUDY #${studyNumStr}  ·  PAGE ${prompt.page}  ·  ${(prompt.model || "MIDJOURNEY").toUpperCase()}`;
   ctx.fillText(eyebrowText, 64, contentY);
 
-  // 5. Title (Newsreader Serif)
+  // 5. Title (Inter)
   contentY += 46;
   ctx.letterSpacing = "0px";
-  ctx.font = "700 38px 'Newsreader Variable', Charter, Georgia, serif";
+  ctx.font = "600 38px 'Inter Variable', sans-serif";
   ctx.fillStyle = titleColor;
 
   const titleLines = wrapText(ctx, prompt.title, width - 128, 2);
@@ -221,7 +221,7 @@ export async function exportStudyRecipeCard(
   }
 
   // 6. Style Lead
-  ctx.font = "italic 20px 'Newsreader Variable', Georgia, serif";
+  ctx.font = "400 20px 'Inter Variable', sans-serif";
   ctx.fillStyle = metaColor;
   ctx.fillText(prompt.style, 64, contentY);
   contentY += 34;

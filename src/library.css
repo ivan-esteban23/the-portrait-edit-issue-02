@@ -6,19 +6,13 @@
   border-bottom: 1px solid var(--border);
 }
 .library-intro h1 {
-  font:
-    clamp(44px, 6vw, 78px)/1.04 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-display)/1.04 var(--display);
   letter-spacing: -0.04em;
   max-width: 850px;
   margin: 24px 0;
 }
 .library-intro > p:not(.eyebrow) {
-  font:
-    24px/1.4 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--type-title-4)/1.4 var(--display);
   max-width: 660px;
   margin-bottom: 24px;
 }
@@ -29,7 +23,7 @@
   padding-top: 40px;
 }
 .library-sidebar h2 {
-  font-size: 13px;
+  font-size: var(--type-ui);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -73,7 +67,7 @@
 .share-study-dialog label {
   display: grid;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .saved-library input:not([type="checkbox"]),
 .saved-library select,
@@ -86,7 +80,7 @@
   color: var(--text);
   background: var(--bg);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--type-base);
 }
 .library-content {
   min-width: 0;
@@ -99,15 +93,12 @@
   margin-bottom: 20px;
 }
 .library-heading h2 {
-  font:
-    40px/1.1 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-title-1)/1.1 var(--display);
   overflow-wrap: anywhere;
 }
 .library-heading > span {
   white-space: nowrap;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .library-manage {
@@ -132,7 +123,7 @@
 }
 .library-toolbar > span {
   width: 100%;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
 .library-toolbar label {
@@ -147,7 +138,7 @@
   align-items: center;
   gap: 16px;
   min-height: 58px;
-  font-size: 13px;
+  font-size: var(--type-ui);
 }
 .library-grid {
   display: grid;
@@ -169,18 +160,12 @@
 }
 .library-card h3 {
   text-transform: none;
-  font:
-    30px/1.1 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-title-3)/1.1 var(--display);
   letter-spacing: -0.02em;
   margin: 12px 0;
 }
 .library-card > p:not(.eyebrow) {
-  font:
-    18px/1.4 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--type-lead)/1.4 var(--display);
   color: var(--muted);
   margin-bottom: 16px;
 }
@@ -188,7 +173,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   line-height: 1.5;
   min-height: 44px;
 }
@@ -203,7 +188,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .library-card-actions button {
   border: 0;
@@ -214,10 +199,9 @@
   padding: 48px 0;
 }
 .library-empty h3 {
-  font:
-    32px/1.2 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-title-2)/1.2 var(--display);
+  text-transform: none;
+  letter-spacing: -0.02em;
 }
 .library-empty p {
   margin: 20px 0;
@@ -235,7 +219,7 @@
   gap: 16px;
   border-bottom: 1px solid var(--border);
   padding: 20px 0;
-  font-size: 13px;
+  font-size: var(--type-ui);
 }
 .reading-toolbar > div {
   display: flex;
@@ -249,11 +233,11 @@
   border: 1px solid var(--border);
   padding: 10px;
   min-height: 44px;
-  font-size: 16px;
+  font-size: var(--type-base);
 }
 .reading-feedback {
   min-height: 24px;
-  font-size: 12px;
+  font-size: var(--type-caption);
   margin-top: 12px;
 }
 .reading-layout {
@@ -279,41 +263,35 @@
   background: var(--surface);
 }
 .reading-layout figcaption {
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
   padding-top: 12px;
 }
 .reading-layout h1 {
-  font:
-    clamp(40px, 5vw, 62px)/1.04 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-title-1)/1.04 var(--display);
   letter-spacing: -0.035em;
   margin: 20px 0;
 }
 .reading-style {
-  font:
-    24px/1.4 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--type-title-4)/1.4 var(--display);
   color: var(--muted);
   margin-bottom: 32px;
 }
 .reading-layout h2 {
-  font-size: 12px;
+  font-size: var(--type-caption);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 20px;
 }
 .reading-prompt-text {
-  font-family: "Newsreader Variable", Georgia, serif;
+  font-family: var(--display);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin-bottom: 40px;
 }
 .reading-layout article > a {
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .study-links {
   flex-wrap: wrap;
@@ -329,7 +307,7 @@
 .library-dialog-overlay {
   position: fixed;
   inset: 0;
-  background: #0009;
+  background: var(--overlay);
   backdrop-filter: blur(3px);
   z-index: 200;
   display: grid;
@@ -351,10 +329,7 @@
   gap: 20px;
 }
 .share-study-dialog h2 {
-  font:
-    36px/1.1 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-title-2)/1.1 var(--display);
   margin: 16px 0;
 }
 .share-layout-tabs {
@@ -384,17 +359,16 @@
   object-fit: contain;
 }
 .share-portrait-card h3 {
-  font:
-    28px/1.1 "Newsreader Variable",
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--type-title-3)/1.1 var(--display);
   margin: 16px 0;
+  text-transform: none;
+  letter-spacing: -0.02em;
 }
 .share-portrait-card p {
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .share-design-note {
-  font-size: 12px;
+  font-size: var(--type-caption);
   line-height: 1.6;
   margin: 20px 0;
   color: var(--muted);
@@ -405,10 +379,10 @@
   align-items: center;
   gap: 20px;
   margin: 20px 0;
-  font-size: 13px;
+  font-size: var(--type-ui);
 }
 .share-study-dialog > [role="status"] {
-  font-size: 12px;
+  font-size: var(--type-caption);
   min-height: 20px;
 }
 @media (max-width: 900px) {
@@ -457,7 +431,7 @@
   }
   .library-card h3 {
     text-transform: none;
-    font-size: 26px;
+    font-size: var(--type-title-3);
   }
   .library-manage {
     align-items: stretch;
@@ -497,7 +471,7 @@
     padding: 20px;
   }
   .share-study-dialog h2 {
-    font-size: 30px;
+    font-size: var(--type-title-3);
   }
   .share-dialog-actions {
     align-items: stretch;

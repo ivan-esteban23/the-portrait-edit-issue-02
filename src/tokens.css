@@ -1,0 +1,173 @@
+/* Única fuente de valores de diseño: color, letra, espacio, radio, sombra y
+   movimiento. Los componentes solo usan estos nombres, nunca valores sueltos.
+   Para cambiar la voz de la revista bastan --font-display y --accent. */
+@theme static {
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Resorte suave (rebote ~3 %) muestreado para linear(). */
+  --ease-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.03 24%,
+    1.026 27%,
+    1.006 36.5%,
+    0.999 45%,
+    1
+  );
+}
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-hover: var(--surface-hover);
+  --font-sans:
+    "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
+  --font-display: var(--display);
+  --font-mono: var(--mono);
+}
+:root {
+  /* Letra */
+  --display: var(--font-sans);
+  --mono:
+    "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", "SF Mono",
+    "Cascadia Code", "Liberation Mono", Menlo, Consolas, monospace;
+  --weight-display: 500;
+  --type-caption: 0.75rem;
+  --type-ui: 0.8125rem;
+  --type-small: 0.875rem;
+  --type-base: 1rem;
+  --type-body: 1.0625rem;
+  --type-lead: 1.1875rem;
+  --type-title-4: 1.375rem;
+  --type-title-3: 1.625rem;
+  --type-title-2: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  --type-title-1: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+  --type-display: clamp(2.5rem, 1.7rem + 3.8vw, 5rem);
+  --type-hero: clamp(3.25rem, 2.3rem + 5vw, 6.5rem);
+  --leading-caption: 1.5;
+  --leading-reading: 1.75;
+
+  /* Espacio y medidas */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --gutter: clamp(20px, 4.5vw, 64px);
+  --measure: min(68ch, 100%);
+  --reader-bottom-height: 72px;
+  /* 1320 px hasta 1500 px de ancho; desde ahí crece con la ventana hasta 1480. */
+  --container: clamp(1320px, 100vw - 180px, 1480px);
+
+  /* Movimiento */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --duration-theme: 420ms;
+  --transition-ui:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+
+  /* Color sobre fotografías: no depende del tema. */
+  --image-label: #ffffff;
+  --image-muted: #a8a8ad;
+  --image-canvas: #000000;
+  --image-scrim: rgb(0 0 0 / 72%);
+  --image-handle-background: #ffffff;
+  --image-handle-text: #1d1d1f;
+
+  /* Marcas de categoría; siempre mezcladas con la superficie. */
+  --tint-rose: #d7a4a0;
+  --tint-gold: #e4c483;
+  --tint-sky: #9cc8d4;
+  --tint-violet: #b7add9;
+  --tint-sage: #acc79a;
+
+  --body-background: var(--bg);
+  --navigation-background: color-mix(in srgb, var(--bg) 96%, transparent);
+  --floating-background: color-mix(in srgb, var(--surface) 96%, transparent);
+}
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-raised: #ffffff;
+  --surface-hover: #e8e8ed;
+  --focus-paper: #f5f5f7;
+  --text: #1d1d1f;
+  --muted: #5f5f64;
+  --idle-text: #5f5f64;
+  --accent: #b42c1e;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --success: #146d30;
+  --border: #d2d2d7;
+  --border-hover: #86868b;
+  --overlay: rgb(0 0 0 / 40%);
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 10%);
+  --shadow: 0 12px 32px rgb(0 0 0 / 10%);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 22%);
+  --shadow-drawer: 0 0 48px rgb(0 0 0 / 18%);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-raised: #242426;
+  --surface-hover: #2c2c2e;
+  --focus-paper: #0b0b0c;
+  --text: #f5f5f7;
+  --muted: #a1a1a6;
+  --idle-text: #b4b4b8;
+  --accent: #ff8b7b;
+  --on-accent: #1d1d1f;
+  --danger: #ff9b8a;
+  --success: #76db99;
+  --border: #3a3a3c;
+  --border-hover: #6e6e73;
+  --overlay: rgb(0 0 0 / 64%);
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 40%);
+  --shadow: 0 12px 32px rgb(0 0 0 / 44%);
+  --shadow-lg: 0 24px 60px rgb(0 0 0 / 60%);
+  --shadow-drawer: 0 0 48px rgb(0 0 0 / 56%);
+}
+/* Alto contraste del sistema: textos y bordes al máximo, en ambos temas. */
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme="light"] {
+    --text: #000000;
+    --muted: #38383b;
+    --idle-text: #38383b;
+    --accent: #8f1d12;
+    --border: #6e6e73;
+    --border-hover: #000000;
+  }
+  :root[data-theme="dark"] {
+    --text: #ffffff;
+    --muted: #d6d6db;
+    --idle-text: #d6d6db;
+    --accent: #ffb3a8;
+    --border: #98989d;
+    --border-hover: #ffffff;
+  }
+}

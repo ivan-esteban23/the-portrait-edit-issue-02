@@ -1,3 +1,4 @@
+import { hayMovimiento } from "@/hooks/usarMovimiento";
 import { responsiveImageProps } from "@/lib/responsiveImages";
 import { Icon } from "@/components/ui/Icon";
 import { IconText } from "@/components/ui/IconText";
@@ -347,10 +348,7 @@ export function Study({
                   );
                   target?.focus({ preventScroll: true });
                   target?.scrollIntoView({
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                      .matches
-                      ? "instant"
-                      : "smooth",
+                    behavior: hayMovimiento() ? "smooth" : "instant",
                     block: "start",
                   });
                 }}

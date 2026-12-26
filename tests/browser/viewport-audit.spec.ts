@@ -102,7 +102,7 @@ test("all requested CSS viewport widths keep the reader usable and centered", as
       .locator(".publication")
       .evaluate((element) => element.getBoundingClientRect().width);
     if (viewport.width >= 1920) {
-      expect(publicationWidth).toBeLessThanOrEqual(1441);
+      expect(publicationWidth).toBeLessThanOrEqual(1481);
     }
     await checkTouchTargets(
       page,
@@ -172,7 +172,7 @@ test("archive entry stays compact from small phones through 8K CSS viewports", a
     expect(metrics.height).toBe(viewport.height);
     expect(metrics.dpr).toBe(1);
     expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.width);
-    expect(metrics.publicationWidth).toBeLessThanOrEqual(1440);
+    expect(metrics.publicationWidth).toBeLessThanOrEqual(1480);
     if (viewport.height >= 568) {
       expect(
         metrics.firstCardY,
@@ -475,7 +475,7 @@ async function auditArchiveTags(
   });
   expect(collapsed).toMatchObject({ ...viewport, dpr });
   expect(collapsed.documentWidth).toBeLessThanOrEqual(viewport.width);
-  expect(collapsed.publicationWidth).toBeLessThanOrEqual(1440);
+  expect(collapsed.publicationWidth).toBeLessThanOrEqual(1480);
   expect(collapsed.tagRegionWidth).toBeLessThanOrEqual(1152);
   expect(collapsed.tagRegionScrollWidth).toBeLessThanOrEqual(
     Math.ceil(collapsed.tagRegionWidth),

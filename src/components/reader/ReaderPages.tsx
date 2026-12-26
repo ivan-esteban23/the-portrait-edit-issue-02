@@ -1,3 +1,4 @@
+import { hayMovimiento } from "@/hooks/usarMovimiento";
 import { useEffect, useRef, useState } from "react";
 import { assetUrl, pageEyebrow } from "@/content";
 import type { Issue } from "@/content/schema";
@@ -73,13 +74,10 @@ export function PageFallback({
     if (!details) return;
     details.open = true;
     setOpen(true);
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
     requestAnimationFrame(() => {
       details.scrollIntoView({
         block: "start",
-        behavior: reduce ? "auto" : "smooth",
+        behavior: hayMovimiento() ? "smooth" : "auto",
       });
       details.querySelector("summary")?.focus({ preventScroll: true });
     });

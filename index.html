@@ -2,6 +2,20 @@
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
+    <!-- Tema antes del primer pintado: elección guardada o, si no hay, la del sistema. -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("portrait-edit-theme");
+        } catch (e) {}
+        if (theme !== "light" && theme !== "dark")
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -22,7 +36,7 @@
       sizes="192x192"
       href="%BASE_URL%icon-192.png"
     />
-    <meta name="theme-color" content="#f6f3ec" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="The Portrait Edit. An independent editorial magazine and archive of portrait prompts, references and working notes."

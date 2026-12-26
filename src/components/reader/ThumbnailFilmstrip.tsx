@@ -1,3 +1,4 @@
+import { hayMovimiento } from "@/hooks/usarMovimiento";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { assetUrl } from "@/content";
 
@@ -60,9 +61,7 @@ export function ThumbnailFilmstrip({
     const frame = requestAnimationFrame(() => {
       const slot = scroll.current?.children[currentPageIndex];
       slot?.scrollIntoView?.({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
+        behavior: hayMovimiento() ? "smooth" : "instant",
         block: "nearest",
         inline: "center",
       });
